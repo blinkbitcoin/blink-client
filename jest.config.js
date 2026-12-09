@@ -10,6 +10,11 @@ module.exports = {
   transformIgnorePatterns: ["/node_modules/(?!(\\.pnpm|@noble|@scure)/)"],
   modulePaths: ["<rootDir>/src"],
   testPathIgnorePatterns: ["/node_modules/"],
+  // Every source file counts, imported by a test or not, and every one stays fully covered.
+  collectCoverageFrom: ["src/**/*.ts", "!src/**/*.spec.ts"],
+  coverageThreshold: {
+    global: { statements: 100, branches: 100, functions: 100, lines: 100 },
+  },
   fakeTimers: {
     enableGlobally: true,
   },

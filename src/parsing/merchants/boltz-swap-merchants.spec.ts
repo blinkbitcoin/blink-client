@@ -1,4 +1,5 @@
 import { getMatchingMerchants } from "."
+import { getBoltzSwapMerchants } from "./boltz-swap-merchants"
 
 describe("Boltz swap merchants", () => {
   const evmRecipient = "0x52908400098527886E0F7030069857D2E4169EE7"
@@ -225,5 +226,11 @@ describe("Boltz swap merchants", () => {
     expect(
       getMatchingMerchants({ qrContent: recipient, network: "mainnet" }),
     ).toHaveLength(count)
+  })
+})
+
+describe("getBoltzSwapMerchants", () => {
+  it("offers no merchants for input it cannot read as a swap recipient", () => {
+    expect(getBoltzSwapMerchants("not a swap recipient", "mainnet")).toEqual([])
   })
 })

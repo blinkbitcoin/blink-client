@@ -163,11 +163,9 @@ const parseBoltzSwapInput = (input: string): BoltzSwapInput | null => {
     return null
   }
 
+  // A network segment always follows an asset segment, and an empty segment is refused
+  // here, so a network never comes without its asset.
   if (asset === "" || lightningAddressNetwork === "") {
-    return null
-  }
-
-  if (lightningAddressNetwork && !asset) {
     return null
   }
 
