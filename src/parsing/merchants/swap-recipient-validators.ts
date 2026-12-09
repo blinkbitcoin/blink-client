@@ -1,6 +1,7 @@
 import { base58, createBase58check, hex } from "@scure/base"
-import { sha256 } from "@noble/hashes/sha2"
-import { keccak_256 as keccak256 } from "@noble/hashes/sha3"
+import { sha256 } from "@noble/hashes/sha2.js"
+import { keccak_256 as keccak256 } from "@noble/hashes/sha3.js"
+import { utf8ToBytes } from "@noble/hashes/utils.js"
 
 export type SwapAddressFamily = "evm" | "solana" | "tron"
 
@@ -18,7 +19,10 @@ const validateEvmRecipient = (input: string): string | null => {
     return input
   }
 
-  const addressHash = hex.encode(keccak256(address.toLowerCase())).toLowerCase()
+  // @noble/hashes 2 hashes bytes only; v1 turned a string into its UTF-8 bytes itself.
+  const addressHash = hex
+    .encode(keccak256(utf8ToBytes(address.toLowerCase())))
+    .toLowerCase()
   const hasValidChecksum = [...address].every((char, index) => {
     const checksumNibble = parseInt(addressHash[index], 16)
     return checksumNibble >= 8 ? char === char.toUpperCase() : char === char.toLowerCase()
