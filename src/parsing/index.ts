@@ -748,17 +748,16 @@ const getOnChainPayResponse = ({
     const message: string | null = decodedData?.searchParams.get("message")
     const memo = label || message || undefined
     let amount: number | undefined = undefined
-    try {
-      const parsedAmount = decodedData?.searchParams.get("amount")
-      if (parsedAmount) {
-        amount = parseAmount(parsedAmount)
-      }
-    } catch (err) {
-      console.debug("[Parse error: amount]:", err)
-      return {
-        valid: false,
-        paymentType,
-        invalidReason: InvalidOnchainDestinationReason.InvalidAmount,
+    const parsedAmount = decodedData?.searchParams.get("amount")
+    if (parsedAmount) {
+      amount = parseAmount(parsedAmount)
+      // parseAmount answers NaN for an amount it cannot read; it never throws.
+      if (Number.isNaN(amount)) {
+        return {
+          valid: false,
+          paymentType,
+          invalidReason: InvalidOnchainDestinationReason.InvalidAmount,
+        }
       }
     }
 
