@@ -402,9 +402,7 @@ const getIntraLedgerPayResponse = ({
   lnAddressDomains: string[]
   preferLnurlForInternalHandles?: boolean
 }):
-  | IntraledgerPaymentDestination
-  | LnurlPaymentDestination
-  | UnknownPaymentDestination => {
+  IntraledgerPaymentDestination | LnurlPaymentDestination | UnknownPaymentDestination => {
   const isHttpHandle = Boolean(destinationWithoutProtocol.match(/^(http|\/\/)/iu))
   const handle = isHttpHandle
     ? destinationWithoutProtocol.split("/")[
@@ -579,9 +577,7 @@ const getLNURLPayResponse = ({
   destination: string
   preferLnurlForInternalHandles: boolean
 }):
-  | LnurlPaymentDestination
-  | IntraledgerPaymentDestination
-  | UnknownPaymentDestination => {
+  LnurlPaymentDestination | IntraledgerPaymentDestination | UnknownPaymentDestination => {
   const trimmed = destination.trim()
 
   const lnAddress = utils.parseLightningAddress(trimmed)
