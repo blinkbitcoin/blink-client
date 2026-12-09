@@ -36,7 +36,7 @@
     "@noble/hashes": "^2.5.0",
     "@scure/base": "^2.4.0",
     "@types/jest": "^30.0.0",
-    "@types/node": "^22.20.0",
+    "@types/node": "^26.6.11",
     "@typescript-eslint/eslint-plugin": "^8.75.0",
     "@typescript-eslint/parser": "^8.75.0",
     "bech32": "^2.0.0",
