@@ -1,0 +1,9 @@
+# Dependency install scripts pnpm may run (pnpm 12 fails the install on any not listed).
+# true: the build needs what the script produces. false: skipped, as pnpm 10 skipped them.
+allowBuilds:
+  # checks the platform binary tsup builds with
+  esbuild: true
+  # the native addon; bolt11 falls back to JavaScript without it
+  secp256k1: false
+  # jest's native file watcher, used only by watch mode
+  '@parcel/watcher': false
