@@ -273,7 +273,7 @@ const isValidPhoneNumber = (input: string): boolean => {
   const phoneNumber = parsePhoneNumberFromString(normalizedPhone)
 
   return Boolean(
-    phoneNumber?.country && phoneNumber?.isPossible() && phoneNumber?.isValid(),
+    phoneNumber?.country && phoneNumber.isPossible() && phoneNumber.isValid(),
   )
 }
 
@@ -293,7 +293,7 @@ const getDefaultPhoneNumberLnAddressDomain = (network: Network): string => {
 
 const getLNParam = (data: string): string | null => {
   try {
-    return new URL(data).searchParams?.get("lightning")
+    return new URL(data).searchParams.get("lightning")
   } catch {
     return null
   }
@@ -373,13 +373,13 @@ const getPaymentType = ({
       ]
     : destinationWithoutProtocol
 
-  if (handle?.match(reUsername)) {
+  if (handle.match(reUsername)) {
     return PaymentType.Intraledger
   }
 
-  const handleAndFlag = handle?.split("+")
+  const handleAndFlag = handle.split("+")
   if (
-    handleAndFlag?.length === 2 &&
+    handleAndFlag.length === 2 &&
     handleAndFlag[0].match(reUsername) &&
     Object.values(IntraledgerFlag).includes(
       handleAndFlag[1].toLowerCase() as IntraledgerFlag,
@@ -426,7 +426,7 @@ const getIntraLedgerPayResponse = ({
     }
   }
 
-  if (handle?.match(reUsername)) {
+  if (handle.match(reUsername)) {
     if (preferLnurlForInternalHandles && domain) {
       return {
         valid: true,
@@ -442,10 +442,10 @@ const getIntraLedgerPayResponse = ({
     }
   }
 
-  const handleAndFlag = handle?.split("+")
+  const handleAndFlag = handle.split("+")
   const flag = handleAndFlag[1]?.toLowerCase()
   if (
-    handleAndFlag?.length === 2 &&
+    handleAndFlag.length === 2 &&
     handleAndFlag[0].match(reUsername) &&
     flag === IntraledgerFlag.Usd
   ) {
@@ -572,12 +572,12 @@ const getLNURLPayResponse = ({
   lnAddressDomains,
   phoneNumberLnAddressDomain,
   destination,
-  preferLnurlForInternalHandles = false,
+  preferLnurlForInternalHandles,
 }: {
   lnAddressDomains: string[]
   phoneNumberLnAddressDomain: string
   destination: string
-  preferLnurlForInternalHandles?: boolean
+  preferLnurlForInternalHandles: boolean
 }):
   | LnurlPaymentDestination
   | IntraledgerPaymentDestination
@@ -739,26 +739,24 @@ const getOnChainPayResponse = ({
     const decodedData = new URL(`bitcoin:${destinationWithoutProtocol}`)
 
     // some apps encode addresses in UPPERCASE
-    const path = decodedData?.pathname
-    if (!path) {
-      throw new Error("No address detected in decoded destination")
-    }
+    // getPaymentType routes only an address here, so the path is never empty; an empty
+    // one would fail toOutputScript below, in the same try.
+    const path = decodedData.pathname
 
-    const label: string | null = decodedData?.searchParams.get("label")
-    const message: string | null = decodedData?.searchParams.get("message")
+    const label: string | null = decodedData.searchParams.get("label")
+    const message: string | null = decodedData.searchParams.get("message")
     const memo = label || message || undefined
     let amount: number | undefined = undefined
-    try {
-      const parsedAmount = decodedData?.searchParams.get("amount")
-      if (parsedAmount) {
-        amount = parseAmount(parsedAmount)
-      }
-    } catch (err) {
-      console.debug("[Parse error: amount]:", err)
-      return {
-        valid: false,
-        paymentType,
-        invalidReason: InvalidOnchainDestinationReason.InvalidAmount,
+    const parsedAmount = decodedData.searchParams.get("amount")
+    if (parsedAmount) {
+      amount = parseAmount(parsedAmount)
+      // parseAmount answers NaN for an amount it cannot read; it never throws.
+      if (Number.isNaN(amount)) {
+        return {
+          valid: false,
+          paymentType,
+          invalidReason: InvalidOnchainDestinationReason.InvalidAmount,
+        }
       }
     }
 
@@ -886,5 +884,7 @@ export const parsePaymentDestination = ({
       return { paymentType: PaymentType.Unknown, valid: false }
   }
 
+  /* istanbul ignore next -- the switch handles every type getPaymentType returns; empty
+   * input (NullInput) returned above. TypeScript still needs an ending return. */
   return { paymentType: PaymentType.Unknown, valid: false }
 }

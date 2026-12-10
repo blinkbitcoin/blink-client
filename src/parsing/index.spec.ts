@@ -2,6 +2,7 @@
 import {
   InvalidIntraledgerReason,
   InvalidLightningDestinationReason,
+  InvalidOnchainDestinationReason,
   OnchainPaymentDestination,
   parsePaymentDestination,
   PaymentType,
@@ -261,6 +262,19 @@ describe("parsePaymentDestination validations", () => {
 })
 
 describe("parsePaymentDestination OnChain", () => {
+  it("rejects a bitcoin URI whose amount does not parse", () => {
+    const result = parsePaymentDestination({
+      destination: `bitcoin:${bech32}?amount=not-a-number`,
+      network: "mainnet",
+      lnAddressDomains: ["blink.sv"],
+    })
+    expect(result).toEqual({
+      valid: false,
+      paymentType: PaymentType.Onchain,
+      invalidReason: InvalidOnchainDestinationReason.InvalidAmount,
+    })
+  })
+
   it("validates bitcoin address mainnet", () => {
     checkOnChain(p2pkh, "mainnet")
     checkOnChain(p2sh, "mainnet")

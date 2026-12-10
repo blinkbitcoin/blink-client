@@ -16,8 +16,10 @@
       in {
         default = pkgs.mkShell {
           buildInputs = [
-            pkgs.nodejs_22
-            pkgs.pnpm
+            pkgs.nodejs_26
+            # The same pnpm major as packageManager, so `pnpm store path` (what CI caches)
+            # names the store the install writes to.
+            pkgs.pnpm_10
             pkgs.vendir
           ];
         };

@@ -1,10 +1,12 @@
 import {
   convertMerchantQRToLightningAddress,
   getIdentifierFromRegex,
+  getMatchingMerchants,
   merchants,
   strictUriEncode,
 } from "."
 import { normalizeMerchantInput } from "./helpers"
+import type { Network } from "../types"
 
 describe("getIdentifierFromRegex", () => {
   test("returns the named identifier group", () => {
@@ -263,5 +265,19 @@ describe("strictUriEncode", () => {
   test("handles Unicode characters", () => {
     expect(strictUriEncode("测试")).toBe("%E6%B5%8B%E8%AF%95")
     expect(strictUriEncode("hello!测试")).toBe("hello%21%E6%B5%8B%E8%AF%95")
+  })
+})
+
+describe("merchant matching edge cases", () => {
+  // A JavaScript caller can pass any string: an unknown network uses the merchant's default domain.
+  test("uses the merchant's default domain for a network it does not list", () => {
+    const qrContent =
+      "00020126260008za.co.mp0110248723666427530023za.co.electrum.picknpay0122ydgKJviKSomaVw0297RaZw5303710540571.406304CE9C"
+    const [merchant] = getMatchingMerchants({ qrContent, network: "unknown" as Network })
+    expect(merchant?.lnurl).toBe(`${qrContent}@cryptoqr.net`)
+  })
+
+  test("keeps a URI whose payload normalises to nothing as it was given", () => {
+    expect(normalizeMerchantInput("  ethereum:?amount=1  ")).toBe("ethereum:?amount=1")
   })
 })
