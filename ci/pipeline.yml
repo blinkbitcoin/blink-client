@@ -137,6 +137,10 @@ jobs:
       tag: artifacts/gh-release-tag
       body: artifacts/gh-release-notes.md
   - put: npm-release
+    #! Skip the implicit get: npm can take ~1 min to list a fresh version,
+    #! so `npm install pkg@version` right after publish fails with ETARGET
+    #! (release build 51) and the version bump below never runs.
+    no_get: true
     params:
       path: repo
       version: version/version
